@@ -1,0 +1,59 @@
+name: hubandspoke
+
+trigger:
+- main
+
+pool:
+  name: vikas007_agent
+
+steps:
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/270626_module_data_git_pipeline/Enviroment/prod'
+    backendAzureRmUseEntraIdForAuthentication: false
+    backendServiceArm: 'adopipeline-app-reg'
+    backendAzureRmOverrideSubscriptionID: '09313c5c-930a-453c-a90c-32ef23577e6b'
+    backendAzureRmResourceGroupName: 'b18g35-common-rg'
+    backendAzureRmStorageAccountName: 'b18g35storageaccount'
+    backendAzureRmContainerName: 'hubspoke'
+    backendAzureRmKey: 'vikashubandspoke.tfstate'
+
+- task: TerraformTask@5
+  displayName: validate
+  inputs:
+    provider: 'azurerm'
+    command: 'validate'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/270626_module_data_git_pipeline/Enviroment/prod'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/270626_module_data_git_pipeline/Enviroment/prod'
+    environmentServiceNameAzureRM: 'adopipeline-app-reg'
+    environmentAzureRmOverrideSubscriptionID: '09313c5c-930a-453c-a90c-32ef23577e6b'
+
+- task: Gitleaks@3
+  inputs:
+    scanlocation: '$(Build.SourcesDirectory)/270626_module_data_git_pipeline/Enviroment/prod'
+    configtype: 'default'
+    reportformat: 'sarif'
+
+- task: tfsec@1
+  inputs:
+    version: 'v1.26.0'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/270626_module_data_git_pipeline/Enviroment/prod'
+    commandOptions: '-auto-approve'
+    environmentServiceNameAzureRM: 'adopipeline-app-reg'
+    environmentAzureRmOverrideSubscriptionID: '09313c5c-930a-453c-a90c-32ef23577e6b'
+

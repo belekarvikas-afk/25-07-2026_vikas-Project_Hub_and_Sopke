@@ -153,7 +153,7 @@ NSG = {
   }
   nsg02 = {
     name                                     = "nsg02"
-    location                                 = "eastus"
+    location                                 = "westus2"
     resource_group_name                      = "Project007"
     security_rule_name                       = "AllowSSH"
     security_rule_priority                   = 233
@@ -167,7 +167,7 @@ NSG = {
   }
   nsg03 = {
     name                                     = "nsg03"
-    location                                 = "canadacentral"
+    location                                 = "centralindia"
     resource_group_name                      = "Project007"
     security_rule_name                       = "AllowSSH"
     security_rule_priority                   = 244
