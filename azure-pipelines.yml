@@ -4,7 +4,7 @@ trigger:
 - main
 
 pool:
-  vmImage: vikas007_agent
+  name: vikas007_agent
 
 steps:
 - task: TerraformInstaller@1
