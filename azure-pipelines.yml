@@ -1,0 +1,57 @@
+name: hubandspoke
+
+trigger:
+- main
+
+pool:
+  vmImage: vikas007_agent
+
+steps:
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
+
+- task: TerraformTask@5
+  displayName: terraform init
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    backendServiceArm: 'adopipeline-app-reg'
+    backendAzureRmOverrideSubscriptionID: '09313c5c-930a-453c-a90c-32ef23577e6b'
+    backendAzureRmResourceGroupName: 'b18g35-common-rg'
+    backendAzureRmStorageAccountName: 'b18g35storageaccount'
+    backendAzureRmContainerName: 'hubspoke'
+    backendAzureRmKey: 'vikashubandspoke.tfstate'
+
+
+- task: TerraformTask@5
+  displayName: terraform validate
+  inputs:
+    provider: 'azurerm'
+    command: 'validate'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    environmentServiceNameAzureRM: 'adopipeline-app-reg'
+    environmentAzureRmOverrideSubscriptionID: '09313c5c-930a-453c-a90c-32ef23577e6b'
+
+- task: Gitleaks@3
+  inputs:
+    scanlocation: '$(Build.SourcesDirectory)'
+    configtype: 'default'
+    reportformat: 'sarif'
+
+- task: tfsec@1
+  inputs:
+    version: 'v1.26.0'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    commandOptions: '-auto-approve'
+    environmentServiceNameAzureRM: 'adopipeline-app-reg'
+    environmentAzureRmOverrideSubscriptionID: '09313c5c-930a-453c-a90c-32ef23577e6b'
+
