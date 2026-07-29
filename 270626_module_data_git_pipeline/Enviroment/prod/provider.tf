@@ -8,7 +8,7 @@ terraform {
   backend "azurerm" {
     resource_group_name  = "b18g35-common-rg"
     storage_account_name = "b18g35storageaccount"
-    container_name       = "dilipvikas"
+    container_name       = "hubspoke"
     key                  = "vikashubandspoke.tfstate"
   }
 }
